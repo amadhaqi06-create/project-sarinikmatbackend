@@ -113,8 +113,11 @@ const PAGES = {
   Laporan: async (periode = 'harian', tanggal = today()) => {
     const d = await API.get(`laporan.php?periode=${periode}&tanggal=${tanggal}`);
     $('#f').innerHTML = `<form class="d-flex flex-wrap gap-2 mb-3"><select class="form-select w-auto">${['harian', 'mingguan', 'bulanan'].map(p => `<option ${p === periode ? 'selected' : ''}>${p}</option>`).join('')}</select><input type="date" class="form-control w-auto" value="${tanggal}" required><button class="btn btn-red">Tampilkan</button><button type="button" class="btn btn-gold" onclick="print()">Cetak</button></form><p>${d.periode.dari} s.d. ${d.periode.sampai}</p>${cards(d.ringkasan)}`;
+    const tgl = v => new Date(v + 'T00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('#f').insertAdjacentHTML('afterbegin', `<div class="cetak"><div class="kop"><img src="assets/img/logo.png" alt=""><div><h1>SARI NIKMAT COOKIES &amp; BREAD</h1><p>Produksi Kue Kering &middot; Terima Pesanan Roti Undangan</p><p>Sumpiuh, Banyumas &middot; WhatsApp 085888249832</p></div></div><div class="judul"><h2>Laporan Keuangan ${periode}</h2><span>Periode: ${tgl(d.periode.dari)}${d.periode.dari === d.periode.sampai ? '' : ' - ' + tgl(d.periode.sampai)}</span></div></div>`);
     $('#f form').onsubmit = e => { e.preventDefault(); PAGES.Laporan(e.target[0].value, e.target[1].value).catch(pesan); };
     table($('#t'), [['tanggal', 'Tanggal'], ['tipe', 'Tipe'], ['keterangan', 'Keterangan'], ['nominal', 'Nominal', rp]], d.transaksi);
+    $('#t').insertAdjacentHTML('beforeend', `<div class="cetak ttd">Sumpiuh, ${tgl(today())}<br>Pemilik,<div class="garis">(Nama &amp; tanda tangan)</div></div>`);
   },
   Pengguna: async () => {
     const ubah = async (r, role, aktif) => { await API.put('auth.php?action=users&id=' + r.id, { role, aktif }); show(current); };
